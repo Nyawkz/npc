@@ -178,13 +178,23 @@ if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
      button.disabled=true;button.textContent='Установка…';
      try{
       await registration.update();
-      const waiting=registration.waiting;
+      let waiting=registration.waiting;
+      if(!waiting&&registration.installing){
+       const installing=registration.installing;
+       await new Promise((resolve,reject)=>{
+        const timer=setTimeout(()=>reject(new Error('Установка обновления заняла слишком много времени')),20000);
+        installing.addEventListener('statechange',()=>{
+         if(installing.state==='installed'){clearTimeout(timer);resolve()}
+         if(installing.state==='redundant'){clearTimeout(timer);reject(new Error('Не удалось установить обновление'))}
+        });
+       });
+       waiting=registration.waiting;
+      }
       if(waiting){
        navigator.serviceWorker.addEventListener('controllerchange',()=>{localStorage.setItem('npc-installed-version',remote.version);location.reload()}, {once:true});
        waiting.postMessage('SKIP_WAITING');
       }else{
-       localStorage.setItem('npc-installed-version',remote.version);
-       location.reload();
+       throw new Error('Новая версия ещё не установлена. Повторите попытку.');
       }
      }catch(error){button.disabled=false;button.textContent='Повторить';console.error('Update failed',error)}
     });
