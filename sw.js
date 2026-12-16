@@ -1,7 +1,7 @@
 const CACHE_PREFIX = "npc-dummy-lab-";
-const APP_VERSION = "1.0.0";
+const APP_VERSION = "2.0.0";
 const CACHE_NAME = CACHE_PREFIX + APP_VERSION;
-const APP_SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg"];
+const APP_SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg", "./version.json"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
