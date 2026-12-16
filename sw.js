@@ -4,7 +4,7 @@ const CACHE_NAME = CACHE_PREFIX + APP_VERSION;
 const APP_SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
 });
 
 self.addEventListener("activate", event => {
@@ -30,4 +30,5 @@ self.addEventListener("fetch", event => {
 
 self.addEventListener("message", event => {
   if (event.data === "GET_VERSION") event.ports[0]?.postMessage({ version: APP_VERSION });
+  if (event.data === "SKIP_WAITING") self.skipWaiting();
 });
