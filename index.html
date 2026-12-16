@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101116"><meta name="description" content="NPC — экспериментальная песочница с разумным человечком.">
+<link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>NPC — Dummy Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#101116;--panel:#191b23;--panel2:#20232d;--line:#303440;--muted:#858b9b;--text:#f2f3f7;--lime:#c8f36a;--blue:#8ba8ff;--pink:#ff8fa8}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overscroll-behavior:none}button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}#app{height:100dvh;min-height:0;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 35%,#20232c 0,#12141a 54%,#101116 100%);overflow:hidden}
+header{height:62px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid #ffffff0d;background:#111319b8;backdrop-filter:blur(16px);z-index:5}.brand{display:flex;align-items:center;gap:11px;font-size:13px;font-weight:850;letter-spacing:.16em}.brandmark{width:29px;height:29px;border-radius:9px;background:var(--lime);color:#171a13;display:grid;place-items:center;font-size:16px;box-shadow:0 0 25px #c8f36a26}.brand small{display:block;color:var(--muted);font-size:9px;font-weight:650;letter-spacing:.16em;margin-top:2px}.headright{display:flex;align-items:center;gap:15px}.live{font-size:10px;color:#aab0be;display:flex;align-items:center;gap:7px;letter-spacing:.08em}.dot{width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 9px var(--lime)}.version{font-size:10px;color:#646b7a;font-variant-numeric:tabular-nums}
+main{position:relative;flex:1;min-height:0;overflow:hidden}#scene{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.scene-label{position:absolute;top:20px;left:22px;pointer-events:none}.eyebrow{font-size:9px;letter-spacing:.18em;color:#777f90;font-weight:800}.scene-title{font-size:19px;font-weight:750;letter-spacing:-.04em;margin-top:5px}.scene-sub{font-size:11px;color:#7f8695;margin-top:4px}
+.brain{position:absolute;right:18px;top:18px;width:264px;max-height:calc(100% - 36px);background:#171a22dc;border:1px solid #ffffff13;border-radius:16px;backdrop-filter:blur(18px);box-shadow:0 14px 50px #0005;display:flex;flex-direction:column;overflow:hidden}.brainhead{padding:13px 14px 11px;border-bottom:1px solid #ffffff0c;display:flex;justify-content:space-between;align-items:center}.brainname{font-size:10px;font-weight:850;letter-spacing:.14em}.brainstate{font-size:9px;color:var(--lime);display:flex;align-items:center;gap:5px}.brainbody{padding:13px 14px;overflow:auto;scrollbar-width:thin;scrollbar-color:#424754 transparent}.person{display:flex;align-items:center;gap:9px}.avatar{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#d9e3ff,#899acb);display:grid;place-items:center;color:#27304b;font-size:16px;font-weight:900}.pname{font-size:13px;font-weight:750}.pmeta{font-size:9px;color:var(--muted);margin-top:3px}.mood{margin-left:auto;font-size:9px;color:#c5ccda;background:#ffffff0b;padding:5px 7px;border-radius:7px}.thought-label{font-size:9px;color:#858d9d;font-weight:800;letter-spacing:.12em;margin:15px 0 7px}.thought{font-size:12px;line-height:1.55;color:#e5e8ef;min-height:54px}.thought:before{content:"“";color:var(--lime);font-size:20px;line-height:0;vertical-align:-5px;margin-right:3px}.memory{font-size:10px;line-height:1.45;color:#a7afbf;padding:8px 9px;background:#ffffff08;border-radius:8px;border-left:2px solid #7d8fca}.stats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:11px}.stat{background:#ffffff07;border-radius:8px;padding:8px}.stat span{display:block;font-size:8px;color:#81899a;letter-spacing:.08em;text-transform:uppercase}.stat b{display:block;font-size:10px;font-weight:700;margin-top:4px;color:#dfe3ec}.log{display:flex;flex-direction:column;gap:7px}.logitem{font-size:10px;color:#aab1bf;line-height:1.4;display:flex;gap:7px}.logitem i{width:5px;height:5px;flex:none;border-radius:50%;background:#8798d6;margin-top:4px}.logitem em{font-style:normal;color:#e0e4ed}
+.bottom{position:relative;z-index:4;flex:none;padding:10px 18px max(12px,env(safe-area-inset-bottom));background:linear-gradient(180deg,#12141a00,#12141ad9 22%,#12141a);display:flex;align-items:end;justify-content:center;gap:10px}.toolbar{display:flex;align-items:center;gap:7px;padding:7px;background:#1a1d26ed;border:1px solid #ffffff14;border-radius:15px;box-shadow:0 12px 36px #0006;backdrop-filter:blur(18px)}.tool{width:58px;height:58px;border-radius:10px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#aeb4c2;transition:.16s;position:relative}.tool .glyph{font-size:21px;line-height:1}.tool .label{font-size:9px;font-weight:650;white-space:nowrap}.tool:hover{background:#ffffff0b;color:white}.tool.active{background:#c8f36a;color:#1b2111;box-shadow:0 4px 18px #c8f36a28}.tool.active .label{color:#303b1d}.tool .key{position:absolute;top:4px;right:6px;font-size:8px;opacity:.5}.action{height:72px;min-width:76px;padding:0 12px;border-radius:13px;background:#222631;border:1px solid #ffffff16;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#d9deea}.action .glyph{font-size:20px}.action span:last-child{font-size:9px;font-weight:700}.action.spawn{background:var(--lime);color:#202516;border-color:transparent}.action:active,.tool:active{transform:scale(.96)}
+.hint{position:absolute;bottom:15px;left:22px;color:#697181;font-size:9px;pointer-events:none}.toast{position:absolute;left:50%;top:20px;transform:translate(-50%,-10px);opacity:0;pointer-events:none;padding:9px 13px;border-radius:10px;background:#242a35;border:1px solid #ffffff18;font-size:11px;color:#e6eaf2;transition:.2s;z-index:8;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:720px){header{height:54px;padding:0 14px}.scene-label{top:13px;left:14px}.scene-title{font-size:16px}.scene-sub{font-size:9px}.brain{top:12px;right:12px;width:min(218px,57vw);max-height:42%;border-radius:13px}.brainhead{padding:10px}.brainbody{padding:10px}.thought{font-size:10px;min-height:39px}.thought-label{margin:10px 0 5px}.stats{gap:5px;margin-top:8px}.stat{padding:6px}.memory{font-size:9px;padding:6px}.bottom{padding:7px 7px max(9px,env(safe-area-inset-bottom));gap:5px}.toolbar{gap:2px;padding:5px;border-radius:13px}.tool{width:clamp(43px,12vw,55px);height:53px;gap:4px}.tool .glyph{font-size:19px}.tool .label{font-size:8px}.action{height:63px;min-width:57px;padding:0 7px}.action .glyph{font-size:18px}.action span:last-child{font-size:8px}.hint{display:none}.version{display:none}}
+@media(max-width:390px){.brain{width:194px;max-height:39%}.tool{width:43px}.tool .label{font-size:7px}.action{min-width:51px}}
+</style>
+</head>
+<body><div id="app">
+<header><div class="brand"><div class="brandmark">✳</div><div>NPC <small>DUMMY LAB / EXPERIMENT 001</small></div></div><div class="headright"><div class="live"><i class="dot"></i> SIMULATION RUNNING</div><div class="version" id="version">v0.1.0</div></div></header>
+<main><canvas id="scene"></canvas><div class="scene-label"><div class="eyebrow">TEST CHAMBER / 01</div><div class="scene-title">Interaction sandbox</div><div class="scene-sub">A little pressure reveals a lot.</div></div>
+<section class="brain" aria-label="NPC mind"><div class="brainhead"><span class="brainname">◈ MIND MONITOR</span><span class="brainstate"><i class="dot"></i> ACTIVE</span></div><div class="brainbody" id="brainbody"><div class="person"><div class="avatar" id="avatar">A</div><div><div class="pname" id="pname">Alex</div><div class="pmeta" id="pmeta">Human · 26 · Curious</div></div><div class="mood" id="mood">Calm</div></div><div class="thought-label">CURRENT THOUGHT</div><div class="thought" id="thought">I wonder what this place is. It feels quiet.</div><div class="thought-label">LAST MEMORY</div><div class="memory" id="memory">Just arrived. Everything is unfamiliar.</div><div class="stats"><div class="stat"><span>Need</span><b id="need">Curiosity</b></div><div class="stat"><span>Intent</span><b id="intent">Explore</b></div><div class="stat"><span>Trust</span><b id="trust">0 / 100</b></div><div class="stat"><span>Stress</span><b id="stress">12%</b></div></div><div class="thought-label">MENTAL ACTIVITY</div><div class="log" id="log"><div class="logitem"><i></i><span><em>09:00</em> · Took a look around.</span></div></div></div></section><div class="toast" id="toast"></div><div class="hint">DRAG THE DUMMY · SELECT A TOOL · WATCH WHAT IT REMEMBERS</div></main>
+<footer class="bottom"><div class="toolbar" id="toolbar">
+<button class="tool active" data-tool="poke" title="Poke (1)"><span class="key">1</span><span class="glyph">☝</span><span class="label">Poke</span></button>
+<button class="tool" data-tool="horn" title="Air horn (2)"><span class="key">2</span><span class="glyph">📣</span><span class="label">Air horn</span></button>
+<button class="tool" data-tool="duck" title="Squeaky duck (3)"><span class="key">3</span><span class="glyph">🦆</span><span class="label">Duck</span></button>
+<button class="tool" data-tool="tomato" title="Tomato (4)"><span class="key">4</span><span class="glyph">🍅</span><span class="label">Tomato</span></button>
+</div><button class="action spawn" id="spawn"><span class="glyph">＋</span><span>Spawn NPC</span></button><button class="action" id="reset"><span class="glyph">↺</span><span>Reset</span></button></footer>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),canvas=$('scene'),ctx=canvas.getContext('2d');
+const VERSION='1.0.0';$('version').textContent='v'+VERSION;
+let W=0,H=0,dpr=1,selectedTool='poke',npcs=[],activeId=1,nextId=2,particles=[],drag=null,lastFrame=0,simTime=0;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+const toolInfo={poke:{name:'poke',stress:7,thoughts:['Hey! What was that?','Could you not? I was thinking.','That was unexpected.','I should keep an eye on that.']},horn:{name:'air horn',stress:24,thoughts:['WHAT WAS THAT NOISE?!','My ears are ringing. Seriously?','That was unnecessarily loud.','I need a moment.']},duck:{name:'squeaky duck',stress:5,thoughts:['...Was that a duck?','I did not expect that sound.','That is ridiculous. Why is it kind of funny?','I am choosing not to question this.']},tomato:{name:'tomato',stress:17,thoughts:['Ugh. Tomato. Really?','I am going to remember that.','That is going to stain.','Okay. That was personal.']}};
+const firstNames=['Alex','Milo','Jamie','Robin','Sam','Casey','Noah','Ari','Leo','Morgan'];
+const traits=['Curious','Cautious','Stubborn','Playful','Thoughtful','Skeptical','Gentle','Impulsive'];
+function makeNPC(id,x){
+ const name=pick(firstNames),trait=pick(traits);
+ return {id,name,trait,x,y:0,phase:rand(0,8),wobble:0,tilt:0,blink:0,blinkAt:rand(2,5),mood:'Calm',stress:12,trust:0,curiosity:68,energy:82,hunger:18,thought:'I wonder what this place is. It feels quiet.',memory:'Just arrived. Everything is unfamiliar.',intent:'Explore',goal:'look around',memories:[{kind:'arrival',text:'I just arrived in this strange place.',weight:1,time:0}],log:[{text:'Looked around the room.',time:0}],lastEvent:0,thoughtCooldown:rand(2,4),action:'idle',actionTimer:0,personality:{curiosity:rand(.6,1),sensitivity:rand(.65,1.3),sociability:rand(.35,.8),patience:rand(.3,.9)},color:pick(['#b9c9ed','#d5b8a4','#b9d1c0','#d3c3e8','#e5c7a2']),dragged:false,look:0};
+}
+function active(){return npcs.find(n=>n.id===activeId)||npcs[0]}
+function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);npcs.forEach((n,i)=>{if(!n.y)n.y=H*.65; n.x=clamp(n.x,70,W-70)});}
+function addMemory(n,text,kind='event'){n.memories.unshift({kind,text,weight:1,time:simTime});if(n.memories.length>45)n.memories.pop();n.memory=text;n.lastEvent=simTime;}
+function addLog(n,text){n.log.unshift({text,time:simTime});if(n.log.length>5)n.log.pop();}
+function think(n,text,intent,need){n.thought=text;n.intent=intent||n.intent;if(need)n.need=need;addLog(n,text);}
+function event(n,tool){
+ const t=toolInfo[tool];n.stress=clamp(n.stress+t.stress*n.personality.sensitivity,0,100);n.wobble=Math.min(1.7,n.wobble+(tool==='horn'?.9:tool==='tomato'?.7:.45));n.tilt+=rand(-.5,.5);
+ const thought=pick(t.thoughts);think(n,thought,'React to '+t.name,tool==='duck'?'Curiosity':'Safety');addMemory(n,'The player used '+t.name+' on me. '+thought,'interaction');
+ n.mood=n.stress>65?'Upset':tool==='duck'&&n.stress<30?'Amused':'Annoyed';
+ if(tool==='horn')n.action='cover';else if(tool==='tomato')n.action='wipe';else n.action='flinch';n.actionTimer=1.6;
+ n.trust=clamp(n.trust-(tool==='tomato'?5:tool==='horn'?4:1),-100,100);
+ spawnBurst(n.x,n.y-H*.18,tool==='tomato'?'#ff746d':tool==='duck'?'#f3d76b':'#c8f36a',tool==='horn'?15:7);
+}
+function spawnBurst(x,y,color,count){for(let i=0;i<count;i++)particles.push({x,y,vx:rand(-2.8,2.8),vy:rand(-4,-.3),life:rand(.35,.85),max:.85,color,size:rand(2,4)});}
+function spawnNPC(){if(npcs.length>=8){toast('The chamber is full (8 max).');return}const id=nextId++,n=makeNPC(id,clamp(W*.5+rand(-W*.28,W*.28),65,W-65));n.y=H*.65;npcs.push(n);activeId=id;renderBrain();toast(n.name+' joined the chamber.');}
+function toast(s){const el=$('toast');el.textContent=s;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),1700)}
+function distance(x1,y1,x2,y2){return Math.hypot(x1-x2,y1-y2)}
+function updateBrain(n){if(!n)return;$('pname').textContent=n.name;$('pmeta').textContent='Human · '+Math.floor(rand(23,31))+' · '+n.trait;$('avatar').textContent=n.name[0];$('mood').textContent=n.mood;$('thought').textContent=n.thought;$('memory').textContent=n.memory;$('need').textContent=n.need||'Curiosity';$('intent').textContent=n.intent;$('trust').textContent=Math.round(n.trust)+' / 100';$('stress').textContent=Math.round(n.stress)+'%';$('log').innerHTML=n.log.map(e=>'<div class="logitem"><i></i><span><em>'+clock(e.time)+'</em> · '+escapeHtml(e.text)+'</span></div>').join('')}
+function clock(t){const s=Math.floor(t);return String(9+Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderBrain(){updateBrain(active())}
+function cognitiveStep(n,dt){
+ n.thoughtCooldown-=dt;n.energy=clamp(n.energy-dt*.035,0,100);n.hunger=clamp(n.hunger+dt*.025,0,100);n.stress=clamp(n.stress-dt*(n.action==='cover'?.3:1.3),0,100);
+ if(n.actionTimer>0)n.actionTimer-=dt;else if(n.action!=='idle')n.action='idle';
+ if(n.thoughtCooldown>0)return;
+ n.thoughtCooldown=rand(3.2,6.8)/(0.7+n.personality.curiosity*.5);
+ const recent=n.memories.slice(0,5),old=pick(recent);
+ if(n.stress>58){think(n,pick(['I am still tense. I should give myself some space.','I need things to calm down before I can focus.','Why does this keep happening?']), 'Regain composure','Safety');n.mood='Uneasy';return}
+ if(n.hunger>65){think(n,pick(['I could really use something to eat.','I should find a snack soon.','My stomach is starting to complain.']),'Find food','Hunger');n.mood='Restless';return}
+ const roll=Math.random();
+ if(roll<.22&&old){const memories=n.memories.filter(m=>m.kind!=='arrival');if(memories.length){const m=pick(memories);think(n,pick(['I keep thinking about that. ','Funny how things stick with you. ','I wonder if I read that situation correctly. '])+m.text,'Reflect','Memory');n.mood='Thoughtful';return}}
+ if(roll<.43){think(n,pick(['I wonder what happens if I move over there.','There is probably more to this place than I can see.','I should pay attention to what is around me.','It is strange being observed. Am I supposed to do something?']),'Explore','Curiosity');n.mood='Curious';n.action='look';n.actionTimer=1.4;return}
+ if(roll<.62&&n.memories.some(m=>m.kind==='interaction')){think(n,pick(['I hope that does not happen again.','I should remember how that felt.','Maybe I can figure out what the person controlling this place wants.']),'Stay alert','Safety');n.mood=n.stress>25?'Wary':'Calm';return}
+ if(roll<.8){think(n,pick(['I was just thinking about how quickly time passes.','I wonder what the others are doing.','Maybe I should try something different.','I do not have to react to everything.']),'Wander','Connection');n.mood='Pensive';return}
+ think(n,pick(['I should stretch my legs.','A change of scenery might be nice.','I think I will stand here for a little while.']),'Idle','Rest');n.mood='Calm';n.action='stretch';n.actionTimer=1.2;
+}
+function drawBackground(){ctx.clearRect(0,0,W,H);const g=ctx.createRadialGradient(W*.5,H*.55,20,W*.5,H*.55,Math.max(W,H)*.75);g.addColorStop(0,'#242833');g.addColorStop(1,'#13151b');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.save();ctx.strokeStyle='#ffffff08';ctx.lineWidth=1;const step=34;for(let x=(W%step)/2;x<W;x+=step){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=(H%step)/2;y<H;y+=step){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}ctx.restore();const floor=H*.82;const fg=ctx.createLinearGradient(0,floor,0,H);fg.addColorStop(0,'#252a35');fg.addColorStop(1,'#171a22');ctx.fillStyle=fg;ctx.fillRect(0,floor,W,H-floor);ctx.strokeStyle='#c8f36a2c';ctx.beginPath();ctx.moveTo(0,floor);ctx.lineTo(W,floor);ctx.stroke();ctx.fillStyle='#c8f36a09';ctx.fillRect(0,floor,W,2)}
+function limb(x1,y1,x2,y2,width,color){ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#0005';ctx.lineWidth=width+3;ctx.beginPath();ctx.moveTo(x1+2,y1+3);ctx.lineTo(x2+2,y2+3);ctx.stroke();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+function drawNPC(n){
+ const floor=H*.82,scale=clamp(Math.min(W/720,H/550),.72,1.12),baseY=floor-8,center=n.x;
+ const wob=n.wobble,phase=n.phase,walk=Math.sin(phase*1.7)*2,lean=n.tilt;
+ const headX=center+Math.sin(phase*.8)*2+lean*9,headY=baseY-164*scale+Math.sin(phase*2)*1.5+wob*4;
+ const neckY=headY+24*scale,shoulderY=headY+40*scale+walk,hipY=baseY-69*scale+wob*7;
+ const sx=center,sy=shoulderY,hx=center+lean*10;
+ const armSwing=Math.sin(phase*1.4)*7+wob*10;
+ const legSwing=Math.sin(phase*1.4)*5+wob*6;
+ const skin='#e9bda0',shirt=n.color,pants='#424b5c';
+ ctx.save();ctx.translate(center,0);
+ ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(0,floor-1,31*scale+Math.abs(wob)*8,6*scale,0,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+ const lhip=hx-8*scale,rhip=hx+8*scale;
+ const lknee=center-13*scale-legSwing*.4, rknee=center+14*scale+legSwing*.4;
+ const lfoot=center-17*scale-legSwing*.7, rfoot=center+18*scale+legSwing*.7;
+ limb(lhip,hipY,lknee,hipY+39*scale,13*scale,pants);limb(lknee,hipY+39*scale,lfoot,baseY,11*scale,pants);
+ limb(rhip,hipY,rknee,hipY+39*scale,13*scale,pants);limb(rknee,hipY+39*scale,rfoot,baseY,11*scale,pants);
+ // shoes
+ ctx.fillStyle='#d9dfeb';ctx.beginPath();ctx.ellipse(lfoot-5*scale,baseY,10*scale,5*scale,-.12,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(rfoot+5*scale,baseY,10*scale,5*scale,.12,0,Math.PI*2);ctx.fill();
+ // torso
+ ctx.fillStyle=shirt;ctx.beginPath();ctx.moveTo(center-17*scale,sy);ctx.quadraticCurveTo(center-24*scale,sy+19*scale,center-14*scale,hipY);ctx.quadraticCurveTo(center,hipY+7*scale,center+14*scale,hipY);ctx.quadraticCurveTo(center+24*scale,sy+19*scale,center+17*scale,sy);ctx.quadraticCurveTo(center,sy-10*scale,center-17*scale,sy);ctx.fill();
+ ctx.strokeStyle='#ffffff35';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(center-10*scale,sy+8*scale);ctx.quadraticCurveTo(center-13*scale,hipY-10*scale,center-7*scale,hipY-2*scale);ctx.stroke();
+ const arms=n.action==='cover';
+ const elbowY=sy+27*scale+(arms?-12*scale:0);
+ const leftElbow=center-31*scale-armSwing*.5,rightElbow=center+31*scale+armSwing*.5;
+ const leftHand=arms?headX-18*scale:center-36*scale-armSwing;
+ const rightHand=arms?headX+18*scale:center+36*scale+armSwing;
+ limb(center-14*scale,sy+5*scale,leftElbow,elbowY,9*scale,skin);limb(leftElbow,elbowY,leftHand,arms?headY+18*scale:sy+54*scale+armSwing*.2,8*scale,skin);
+ limb(center+14*scale,sy+5*scale,rightElbow,elbowY,9*scale,skin);limb(rightElbow,elbowY,rightHand,arms?headY+18*scale:sy+54*scale-armSwing*.2,8*scale,skin);
+ // neck + head
+ ctx.fillStyle=skin;ctx.fillRect(center-5*scale,headY+19*scale,10*scale,20*scale);
+ ctx.fillStyle=skin;ctx.beginPath();ctx.ellipse(headX,headY,18*scale,22*scale,lean*.12,0,Math.PI*2);ctx.fill();
+ // hair
+ ctx.fillStyle='#34323a';ctx.beginPath();ctx.moveTo(headX-18*scale,headY-4*scale);ctx.quadraticCurveTo(headX-19*scale,headY-26*scale,headX+1*scale,headY-23*scale);ctx.quadraticCurveTo(headX+20*scale,headY-24*scale,headX+17*scale,headY-3*scale);ctx.quadraticCurveTo(headX+7*scale,headY-13*scale,headX-3*scale,headY-12*scale);ctx.quadraticCurveTo(headX-9*scale,headY-6*scale,headX-18*scale,headY-4*scale);ctx.fill();
+ // face expression
+ const upset=n.stress>45,amused=n.mood==='Amused';
+ ctx.fillStyle='#34333a';ctx.beginPath();ctx.ellipse(headX-6*scale,headY+1*scale,1.6*scale,2.3*scale,0,0,Math.PI*2);ctx.ellipse(headX+6*scale,headY+1*scale,1.6*scale,2.3*scale,0,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#9c6258';ctx.lineWidth=1.3*scale;ctx.beginPath();if(upset){ctx.moveTo(headX-5*scale,headY+11*scale);ctx.quadraticCurveTo(headX,headY+7*scale,headX+5*scale,headY+11*scale)}else if(amused){ctx.moveTo(headX-5*scale,headY+9*scale);ctx.quadraticCurveTo(headX,headY+16*scale,headX+5*scale,headY+9*scale)}else{ctx.moveTo(headX-4*scale,headY+11*scale);ctx.lineTo(headX+4*scale,headY+11*scale)}ctx.stroke();
+ // selected ring + label
+ if(n.id===activeId){ctx.strokeStyle='#c8f36a99';ctx.lineWidth=1;ctx.setLineDash([3,5]);ctx.beginPath();ctx.ellipse(center,floor-2,44*scale,9*scale,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#c8f36a';ctx.font='700 9px system-ui';ctx.textAlign='center';ctx.fillText(n.name.toUpperCase(),center,floor+18)}
+ // floating thought icon
+ if(n.stress>60){ctx.fillStyle='#ff9ba8';ctx.font='16px system-ui';ctx.fillText('!',headX+23*scale,headY-19*scale)}
+}
+function drawParticles(dt){for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*60*dt;p.y+=p.vy*60*dt;p.vy+=.12*60*dt;p.life-=dt;ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();if(p.life<=0)particles.splice(i,1)}ctx.globalAlpha=1}
+function frame(ts){const dt=Math.min(.04,(ts-lastFrame)/1000||.016);lastFrame=ts;simTime+=dt;drawBackground();npcs.forEach(n=>{n.phase+=dt*(n.action==='look'?.7:.35);n.wobble*=Math.pow(.08,dt);n.tilt*=Math.pow(.12,dt);n.blink-=dt;if(n.blink<=0)n.blinkAt=rand(2,5);cognitiveStep(n,dt);drawNPC(n)});drawParticles(dt);if(Math.floor(simTime*2)!==Math.floor((simTime-dt)*2))renderBrain();requestAnimationFrame(frame)}
+function point(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+function hitTest(p){return npcs.slice().reverse().find(n=>distance(p.x,p.y,n.x,H*.82-90)<65)}
+canvas.addEventListener('pointerdown',e=>{const p=point(e),n=hitTest(p);if(n){activeId=n.id;renderBrain();drag={id:n.id,dx:p.x-n.x,startY:p.y};n.dragged=true;canvas.setPointerCapture(e.pointerId)}else if(selectedTool){const nearest=npcs.reduce((best,n)=>distance(p.x,p.y,n.x,H*.72)<(best?distance(p.x,p.y,best.x,H*.72):Infinity)?n:best,null);if(nearest){activeId=nearest.id;event(nearest,selectedTool);renderBrain()}}});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;const p=point(e),n=npcs.find(x=>x.id===drag.id);if(n){n.x=clamp(p.x-drag.dx,35,W-35);n.wobble=Math.max(n.wobble,.18);n.tilt=clamp((p.y-drag.startY)*.008,-.8,.8)}});
+function release(){if(drag){const n=npcs.find(x=>x.id===drag.id);if(n){n.dragged=false;think(n,'I was just picked up and moved. I do not know what to make of that.','Regain balance','Safety');addMemory(n,'The player grabbed me and moved me across the room.','interaction');n.stress=clamp(n.stress+9,0,100);n.mood='Confused';n.wobble=.8}drag=null;renderBrain()}}
+canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);
+document.querySelectorAll('.tool').forEach(b=>b.addEventListener('click',()=>{selectedTool=b.dataset.tool;document.querySelectorAll('.tool').forEach(x=>x.classList.toggle('active',x===b));toast(toolInfo[selectedTool].name+' selected');}));
+$('spawn').addEventListener('click',spawnNPC);
+$('reset').addEventListener('click',()=>{npcs=[makeNPC(1,W*.5)];npcs[0].y=H*.65;activeId=1;nextId=2;particles=[];simTime=0;renderBrain();toast('Chamber reset. Fresh start.')});
+window.addEventListener('keydown',e=>{const tools=['poke','horn','duck','tomato'];if('1234'.includes(e.key)){document.querySelector('[data-tool="'+tools[Number(e.key)-1]+'"]').click()}if(e.key===' '){e.preventDefault();spawnNPC()}});
+window.addEventListener('resize',resize);
+npcs=[makeNPC(1,0)];resize();npcs[0].x=W*.5;npcs[0].y=H*.65;renderBrain();requestAnimationFrame(frame);
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+})();
+</script></body></html>
