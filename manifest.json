@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "NPC — Dummy Lab",
+  "short_name": "NPC Lab",
+  "description": "A little interaction sandbox with a thinking, remembering NPC.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#101116",
+  "theme_color": "#101116",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
