@@ -31,10 +31,12 @@ jobs:
       - name: Validate inline JavaScript syntax
         run: |
           python3 - <<'PY'
-          import re
           from pathlib import Path
           html = Path("index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script[^>]*>([\\s\\S]*?)</script>", html, re.I)
+          scripts = []
+          for block in html.split("<script")[1:]:
+              if ">" in block and "</script>" in block:
+                  scripts.append(block.split(">", 1)[1].split("</script>", 1)[0])
           for index, source in enumerate(scripts):
               Path(f"/tmp/npc-script-{index}.mjs").write_text(source, encoding="utf-8")
           print(f"Extracted {len(scripts)} inline scripts")
