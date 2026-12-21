@@ -1,5 +1,5 @@
 const CACHE_PREFIX="npc-village-";
-const APP_VERSION="3.0.7";
+const APP_VERSION="3.0.8";
 const CACHE_NAME=CACHE_PREFIX+APP_VERSION;
 const VERSION_URL=new URL("__npc_installed_version__",self.registration.scope).href;
 const SHELL=["./","./index.html","./manifest.json","./icon.svg","./version.json"];
