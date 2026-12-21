@@ -52,6 +52,79 @@ function updateCamera(dt){const f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrow
 let last=performance.now(),simAccumulator=0,drawAccumulator=0;function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;elapsed+=dt;clock=(8*60+Math.floor(elapsed*3))%(24*60);$('clock').textContent=String(Math.floor(clock/60)).padStart(2,'0')+':'+String(clock%60).padStart(2,'0');updateCamera(dt);simAccumulator+=dt;drawAccumulator+=dt;if(simAccumulator>.5){for(let i=0;i<500;i++)updateVillager(villagers[i],simAccumulator);simAccumulator=0;if(selected)renderPanel()}if(drawAccumulator>.09){drawPeople();drawAccumulator=0}renderer.render(scene,camera);if(now-lastBubble>1700){bubbles();lastBubble=now}requestAnimationFrame(frame)}drawPeople();requestAnimationFrame(frame);
 setToast('Поселение создано. 500 жителей уже живут своей жизнью.');
 </script>
+<style>
+#updatePrompt{position:fixed;z-index:30;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100vw - 28px));display:none;align-items:center;gap:14px;padding:14px 15px;background:#1c2931;border:1px solid #c8f36a66;border-radius:14px;box-shadow:0 16px 50px #0009;color:#edf2f5;font:12px system-ui}
+#updatePrompt.visible{display:flex}#updatePrompt .updateCopy{flex:1;line-height:1.45}#updatePrompt strong{display:block;font-size:13px;margin-bottom:3px}#updatePrompt button{background:#c8f36a;color:#172015;font-weight:800;border:0;border-radius:9px;padding:10px 13px;white-space:nowrap}#updatePrompt button:disabled{opacity:.6}
+</style>
+<div id="updatePrompt" role="status" aria-live="polite"><div class="updateCopy"><strong>Доступно обновление</strong><span id="updateText">На сервере доступна новая версия приложения.</span></div><button id="updateButton" type="button">Обновить</button></div>
 <script>
-(()=>{const VERSION='3.0.0';const cmp=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0)}return 0};if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./'});const remote=await fetch('./version.json',{cache:'no-store'}).then(r=>r.json());const installed=localStorage.getItem('npc-installed-version');if(installed&&cmp(remote.version,installed)>0){const n=document.createElement('div');n.className='toast show';n.style.cssText='position:fixed;top:auto;bottom:18px;opacity:1;pointer-events:auto;display:flex;gap:12px;align-items:center';n.innerHTML='<span>Доступно обновление '+remote.version+'</span><button class="btn primary">Обновить</button>';document.body.append(n);n.querySelector('button').onclick=async()=>{await reg.update();const w=reg.waiting||reg.installing;if(w){w.postMessage('SKIP_WAITING');navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true})}}}else localStorage.setItem('npc-installed-version',remote.version)}catch(e){console.warn(e)}})})();
+(()=>{
+  if(!("serviceWorker" in navigator)||!location.protocol.startsWith("http"))return;
+  const prompt=document.getElementById("updatePrompt");
+  const text=document.getElementById("updateText");
+  const button=document.getElementById("updateButton");
+  let registration=null,updating=false;
+  const compareVersions=(a,b)=>{
+    const left=String(a).split(".").map(Number),right=String(b).split(".").map(Number);
+    for(let i=0;i<Math.max(left.length,right.length);i++){
+      const x=left[i]||0,y=right[i]||0;
+      if(x!==y)return x-y;
+    }
+    return 0;
+  };
+  const askWorkerVersion=worker=>new Promise((resolve,reject)=>{
+    if(!worker)return reject(new Error("Service Worker ещё не активен"));
+    const channel=new MessageChannel();
+    const timeout=setTimeout(()=>{channel.port1.close();reject(new Error("Не удалось прочитать локальную версию Service Worker"))},2500);
+    channel.port1.onmessage=event=>{clearTimeout(timeout);channel.port1.close();resolve(event.data?.version)};
+    worker.postMessage("GET_VERSION",[channel.port2]);
+  });
+  const waitForInstalled=reg=>new Promise((resolve,reject)=>{
+    if(reg.waiting)return resolve(reg.waiting);
+    const worker=reg.installing;
+    if(!worker)return reject(new Error("Новая версия не начала установку"));
+    const timeout=setTimeout(()=>reject(new Error("Установка обновления заняла слишком много времени")),30000);
+    worker.addEventListener("statechange",()=>{
+      if(worker.state==="installed"){clearTimeout(timeout);resolve(reg.waiting||worker)}
+      if(worker.state==="redundant"){clearTimeout(timeout);reject(new Error("Браузер отклонил установку обновления"))}
+    });
+  });
+  async function checkForUpdate(){
+    try{
+      registration=await navigator.serviceWorker.register("./sw.js",{scope:"./",updateViaCache:"none"});
+      await navigator.serviceWorker.ready;
+      const active=navigator.serviceWorker.controller||registration.active;
+      if(!active)return;
+      // The installed version comes from the active Service Worker, which persists it in Cache Storage.
+      const installedVersion=await askWorkerVersion(active);
+      if(!installedVersion)return;
+      // The server version is deliberately fetched online and never trusted from the app cache.
+      const response=await fetch("./version.json",{cache:"no-store",headers:{"Cache-Control":"no-cache"}});
+      if(!response.ok)throw new Error("Не удалось проверить версию на сервере");
+      const serverData=await response.json(),serverVersion=String(serverData.version||"");
+      if(!serverVersion)throw new Error("Сервер не сообщил номер версии");
+      if(compareVersions(installedVersion,serverVersion)<0){
+        text.textContent="Установлена версия "+installedVersion+". Доступна версия "+serverVersion+".";
+        prompt.classList.add("visible");
+      }
+    }catch(error){console.warn("Проверка обновления NPC:",error)}
+  }
+  button.addEventListener("click",async()=>{
+    if(updating||!registration)return;
+    updating=true;button.disabled=true;button.textContent="Установка…";
+    try{
+      await registration.update();
+      const waiting=registration.waiting||await waitForInstalled(registration);
+      const changed=new Promise(resolve=>navigator.serviceWorker.addEventListener("controllerchange",resolve,{once:true}));
+      waiting.postMessage("SKIP_WAITING");
+      await Promise.race([changed,new Promise((_,reject)=>setTimeout(()=>reject(new Error("Новый Service Worker не активировался")),15000))]);
+      location.reload();
+    }catch(error){
+      console.error(error);text.textContent="Не удалось установить обновление. Проверьте соединение и попробуйте ещё раз.";
+      button.textContent="Повторить";button.disabled=false;updating=false;
+    }
+  });
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",checkForUpdate,{once:true});
+  else checkForUpdate();
+})();
 </script></body></html>
