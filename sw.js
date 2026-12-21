@@ -1,34 +1,5 @@
-const CACHE_PREFIX = "npc-dummy-lab-";
-const APP_VERSION = "2.0.0";
-const CACHE_NAME = CACHE_PREFIX + APP_VERSION;
-const APP_SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg", "./version.json"];
-
-self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
-});
-
-self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map(key => caches.delete(key))))
-      .then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener("fetch", event => {
-  if (event.request.method !== "GET" || new URL(event.request.url).origin !== self.location.origin) return;
-  event.respondWith(
-    fetch(event.request).then(response => {
-      if (response && response.ok) {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
-      }
-      return response;
-    }).catch(() => caches.match(event.request).then(cached => cached || (event.request.mode === "navigate" ? caches.match("./index.html") : undefined)))
-  );
-});
-
-self.addEventListener("message", event => {
-  if (event.data === "GET_VERSION") event.ports[0]?.postMessage({ version: APP_VERSION });
-  if (event.data === "SKIP_WAITING") self.skipWaiting();
-});
+const CACHE_PREFIX="npc-village-";const APP_VERSION="3.0.0";const CACHE_NAME=CACHE_PREFIX+APP_VERSION;const SHELL=["./","./index.html","./manifest.json","./icon.svg","./version.json"];
+self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE_NAME).then(c=>c.addAll(SHELL))));
+self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(CACHE_PREFIX)&&k!==CACHE_NAME).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener("fetch",e=>{if(e.request.method!=="GET"||new URL(e.request.url).origin!==self.location.origin)return;e.respondWith(fetch(e.request).then(r=>{if(r.ok)caches.open(CACHE_NAME).then(c=>c.put(e.request,r.clone()));return r}).catch(()=>caches.match(e.request).then(r=>r||(e.request.mode==="navigate"?caches.match("./index.html"):undefined))))});
+self.addEventListener("message",e=>{if(e.data==="GET_VERSION")e.ports[0]?.postMessage({version:APP_VERSION});if(e.data==="SKIP_WAITING")self.skipWaiting()});
