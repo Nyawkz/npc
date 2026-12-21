@@ -1,15 +1,20 @@
 {
   "id": "./",
-  "name": "NPC — Dummy Lab",
-  "short_name": "NPC Lab",
-  "description": "A little interaction sandbox with a thinking, remembering NPC.",
+  "name": "NPC Village — God Simulation",
+  "short_name": "NPC Village",
+  "description": "A living village of 500 autonomous residents.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "any",
-  "background_color": "#101116",
-  "theme_color": "#101116",
+  "orientation": "landscape",
+  "background_color": "#10151a",
+  "theme_color": "#10151a",
   "icons": [
-    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
   ]
 }
