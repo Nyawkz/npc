@@ -1,6 +1,6 @@
 {
   "name": "npc-village",
-  "version": "3.0.4",
+  "version": "3.0.5",
   "private": true,
   "description": "Static Three.js village simulation",
   "scripts": {}
